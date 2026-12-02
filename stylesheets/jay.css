@@ -190,7 +190,8 @@ li p {
   font-weight: normal; }
 
 .duration {
-  float: right; }
+  float: right;
+  text-align: right; }
 
 li ul.accomplishments {
   margin-left: 1em;
