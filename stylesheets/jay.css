@@ -198,4 +198,57 @@ li ul.accomplishments {
   list-style: square;
 }
 
+/* Print: the screen layout relies on floats, which browsers refuse to
+   split across pages and which cause large gaps when printing to PDF.
+   Keep the two-column look here without floats so content can flow. */
+@media print {
+  body {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  body section {
+    overflow: visible;
+    break-inside: auto;
+  }
+
+  /* Side heading: zero-height in-flow block instead of a float, so the
+     list beside it starts at the same line but can paginate normally. */
+  body section > h3 {
+    float: none;
+    display: block;
+    width: 18.18182%;
+    height: 0;
+    overflow: visible;
+    margin-right: 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body section > p,
+  body section > ul {
+    float: none;
+    display: block;
+    width: auto;
+    margin-left: 20.45455%;
+  }
+
+  /* Keep each entry's date, title, organization and city together
+     (.role); short entries stay whole; long descriptions may flow but
+     no paragraph or bullet is split. */
+  .role,
+  body section#misc > ul > li,
+  body section#education > ul > li,
+  li p,
+  ul.accomplishments > li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  p, li {
+    orphans: 3;
+    widows: 3;
+  }
+}
+
 /*# sourceMappingURL=jay.css.map */
