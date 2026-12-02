@@ -1,0 +1,21 @@
+# macOS / Windows metadata
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+
+# Sass build cache
+.sass-cache/
+*.scssc
+*.css.map
+
+# Editors
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
