@@ -250,6 +250,21 @@ li ul.accomplishments {
     widows: 3;
   }
 
+  /* Entry spacing: on screen each entry carries bottom padding. Firefox
+     pushes a whole block to the next page when its content fits but its
+     bottom padding does not, which can leave most of a page blank before
+     a long entry. Margins are discarded at page breaks, so use a margin
+     here instead. */
+  body section > ul > li {
+    padding-bottom: 0;
+    margin-bottom: 36px;
+  }
+
+  body section#skills > ul li {
+    padding-bottom: 0;
+    margin-bottom: 8px;
+  }
+
   /* Skills: the screen layout floats each item into two columns. Floats
      are not contained here (sections are overflow: visible for printing)
      and a grid will not split across pages, so use inline-block items,
