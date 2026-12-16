@@ -300,6 +300,11 @@ li ul.accomplishments {
      bottom padding does not, which can leave most of a page blank before
      a long entry. Margins are discarded at page breaks, so use a margin
      here instead. */
+  body section {
+    padding-bottom: 0;
+    margin-bottom: 16px;
+  }
+
   body section > ul > li {
     padding-bottom: 0;
     margin-bottom: 36px;
