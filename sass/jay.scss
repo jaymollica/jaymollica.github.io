@@ -294,4 +294,16 @@ li ul.accomplishments {
     orphans: 3;
     widows: 3;
   }
+
+  /* Skills: the screen layout floats each item into two columns. Floats
+     are not contained here (sections are overflow: visible for printing)
+     and a grid will not split across pages, so use inline-block items,
+     which keep two columns and can break between rows. */
+  body section#skills > ul li {
+    float: none;
+    display: inline-block;
+    width: 49%;
+    margin-right: 0;
+    vertical-align: top;
+  }
 }
