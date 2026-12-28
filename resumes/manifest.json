@@ -1,0 +1,24 @@
+{
+  "resumes": [
+    {
+      "slug": "nyc-pit",
+      "kind": "job",
+      "label": "NYC OTI PIT Crew",
+      "organization": "NYC Office of Technology and Innovation",
+      "role": "PIT Crew",
+      "targets": "Public interest technology roles in city government and civic tech: product and technology leadership for public institutions, with the tagline 'Technologist and product leader for public institutions.'",
+      "created": "2026-12-16",
+      "status": "sent"
+    },
+    {
+      "slug": "mozilla",
+      "kind": "job",
+      "label": "Mozilla",
+      "organization": "Mozilla",
+      "role": "",
+      "targets": "Open internet and mission-driven technology organizations; emphasizes mentorship, open source, team building and revenue-minded digital initiatives.",
+      "created": "2026-12-16",
+      "status": "drafting"
+    }
+  ]
+}

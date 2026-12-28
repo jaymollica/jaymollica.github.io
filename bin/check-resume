@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Check a tailored resume against the conventions in STYLEGUIDE.md.
+
+    bin/check-resume resumes/<slug>.html [more files...]
+    bin/check-resume            # checks every file in resumes/ except the template
+
+Checks, per file:
+  - the noindex meta tag is present (tailored versions only)
+  - the stylesheet path is ../stylesheets/jay.css
+  - every target="_blank" link has rel="noopener"
+  - no straight apostrophes or double quotes in prose (code and attributes are fine)
+  - shared facts match index.html: every .role block's durations, titles,
+    organizations and cities, and the Education section
+
+Exit status is 1 when any file has a problem, so it can run in CI.
+"""
+import html.parser
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class TextCollector(html.parser.HTMLParser):
+    """Collect visible text, with line numbers, skipping script/style/comments."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.chunks = []  # (lineno, text)
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self._skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if not self._skip and data.strip():
+            self.chunks.append((self.getpos()[0], data))
+
+
+def visible_text(src):
+    p = TextCollector()
+    p.feed(src)
+    return p.chunks
+
+
+ROLE_RE = re.compile(r'<div class="role">(.*?)</div>', re.S)
+SPAN_RE = re.compile(r'<span class="duration">(.*?)</span>', re.S)
+H4_RE = re.compile(r"<h4>(.*?)</h4>", re.S)
+LI_RE = re.compile(r"<li>(.*?)</li>", re.S)
+TAG_RE = re.compile(r"<[^>]+>")
+WS_RE = re.compile(r"\s+")
+
+
+def norm(s):
+    return WS_RE.sub(" ", TAG_RE.sub("", s)).strip()
+
+
+def role_facts(src):
+    """Return a set of normalized (durations, titles, org/city) tuples for each .role block."""
+    facts = set()
+    for block in ROLE_RE.findall(src):
+        durations = tuple(norm(d) for d in SPAN_RE.findall(block))
+        titles = tuple(norm(t) for t in H4_RE.findall(block))
+        lines = tuple(norm(li) for li in LI_RE.findall(block))
+        facts.add((durations, titles, lines))
+    return facts
+
+
+def education(src):
+    m = re.search(r'<section id="education">(.*?)</section>', src, re.S)
+    return norm(m.group(1)) if m else ""
+
+
+def check(path, base_src, is_tailored):
+    problems = []
+    src = path.read_text(encoding="utf-8")
+    lines = src.splitlines()
+
+    if is_tailored and 'name="robots" content="noindex"' not in src:
+        problems.append('missing <meta name="robots" content="noindex">')
+
+    if is_tailored and 'href="../stylesheets/jay.css"' not in src:
+        problems.append('stylesheet should be href="../stylesheets/jay.css"')
+
+    for i, line in enumerate(lines, 1):
+        for tag in re.findall(r"<a\b[^>]*>", line):
+            if 'target="_blank"' in tag and 'rel="noopener"' not in tag:
+                problems.append(f'line {i}: target="_blank" link without rel="noopener"')
+
+    for lineno, text in visible_text(src):
+        if "'" in text:
+            problems.append(
+                f"line {lineno}: straight apostrophe in prose, use \u2019 or &rsquo;: {text.strip()[:60]!r}"
+            )
+        if '"' in text:
+            problems.append(
+                f"line {lineno}: straight double quote in prose, use \u201c \u201d or &ldquo; &rdquo;: {text.strip()[:60]!r}"
+            )
+
+    if base_src is not None and path.resolve() != (ROOT / "index.html").resolve():
+        base_roles = role_facts(base_src)
+        for durations, titles, lines_ in role_facts(src):
+            if (durations, titles, lines_) not in base_roles:
+                problems.append(
+                    "role block differs from index.html: "
+                    + " / ".join(titles) + " (" + "; ".join(durations) + ")"
+                )
+        if education(src) != education(base_src):
+            problems.append("Education section differs from index.html")
+
+    return problems
+
+
+def main(argv):
+    base_path = ROOT / "index.html"
+    base_src = base_path.read_text(encoding="utf-8") if base_path.exists() else None
+
+    if argv:
+        paths = [Path(a) for a in argv]
+    else:
+        paths = sorted(
+            p for p in (ROOT / "resumes").glob("*.html") if not p.name.startswith("_")
+        )
+
+    failed = False
+    for path in paths:
+        if not path.exists():
+            print(f"{path}: not found")
+            failed = True
+            continue
+        is_tailored = path.resolve().parent == (ROOT / "resumes").resolve()
+        problems = check(path, base_src, is_tailored)
+        rel = path.resolve().relative_to(ROOT) if path.resolve().is_relative_to(ROOT) else path
+        if problems:
+            failed = True
+            print(f"{rel}:")
+            for p in problems:
+                print(f"  - {p}")
+        else:
+            print(f"{rel}: ok")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

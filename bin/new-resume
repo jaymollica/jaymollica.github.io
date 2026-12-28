@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Create a tailored resume from the template and register it in the manifest.
+
+    bin/new-resume <slug> [--kind job|industry|category] [--org "Organization"]
+                   [--role "Role"] [--label "Short name"] [--targets "What it is for"]
+    bin/new-resume --list
+
+Kinds:
+    job        one application: slug is the organization, optionally the role
+               (nyc-pit, moma-head-of-digital)
+    industry   a sector you keep applying into (civic-tech, higher-ed, media)
+    category   a type of role across sectors (product-leadership, engineering-management)
+
+The targets text is what the job-alert scorer reads to decide whether this
+resume already fits a new opening, so say who it is for in a sentence or two.
+"""
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = ROOT / "resumes" / "_template.html"
+MANIFEST = ROOT / "resumes" / "manifest.json"
+KINDS = ("job", "industry", "category")
+
+
+def load_manifest():
+    if MANIFEST.exists():
+        return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    return {"resumes": []}
+
+
+def save_manifest(m):
+    MANIFEST.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def template_without_comment():
+    """The template minus its leading explanatory comment block."""
+    src = TEMPLATE.read_text(encoding="utf-8")
+    return re.sub(r"\A(<!DOCTYPE html>\n)<!--.*?-->\n", r"\1", src, count=1, flags=re.S)
+
+
+def list_resumes(m):
+    rows = m["resumes"]
+    if not rows:
+        print("no tailored resumes yet")
+        return
+    w = max(len(r["slug"]) for r in rows)
+    for r in rows:
+        who = r.get("organization") or r.get("label") or ""
+        role = f" / {r['role']}" if r.get("role") else ""
+        print(f"{r['slug']:<{w}}  {r['kind']:<8}  {r.get('created', ''):<10}  {r.get('status', ''):<8}  {who}{role}")
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("slug", nargs="?")
+    ap.add_argument("--kind", choices=KINDS, default="job")
+    ap.add_argument("--org", default="", help="organization (job kind)")
+    ap.add_argument("--role", default="")
+    ap.add_argument("--label", default="", help="short display name; defaults to the organization or slug")
+    ap.add_argument("--targets", default="", help="who this resume is for, for the job-alert scorer")
+    ap.add_argument("--list", action="store_true")
+    args = ap.parse_args(argv)
+
+    m = load_manifest()
+    if args.list:
+        list_resumes(m)
+        return 0
+    if not args.slug:
+        ap.error("slug is required (or use --list)")
+    slug = args.slug
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
+        print(f"slug must be lowercase letters, digits and single hyphens: {slug}", file=sys.stderr)
+        return 2
+
+    target = ROOT / "resumes" / f"{slug}.html"
+    if target.exists():
+        print(f"already exists: resumes/{slug}.html", file=sys.stderr)
+        return 1
+
+    target.write_text(template_without_comment(), encoding="utf-8")
+
+    if not any(r["slug"] == slug for r in m["resumes"]):
+        m["resumes"].append(
+            {
+                "slug": slug,
+                "kind": args.kind,
+                "label": args.label or args.org or slug,
+                "organization": args.org,
+                "role": args.role,
+                "targets": args.targets,
+                "created": dt.date.today().isoformat(),
+                "status": "drafting",
+            }
+        )
+        save_manifest(m)
+
+    print(f"created resumes/{slug}.html and added it to resumes/manifest.json")
+    print()
+    print("next:")
+    steps = ['edit the tagline, Overview, Highlights order and Skills (see STYLEGUIDE.md, "Resumes")']
+    if not args.targets:
+        steps.append(f"add a targets sentence for {slug} in resumes/manifest.json so job alerts can suggest it")
+    steps += [f"bin/check-resume resumes/{slug}.html", f"open resumes/{slug}.html in a browser and print to PDF"]
+    for i, step in enumerate(steps, 1):
+        print(f"  {i}. {step}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
