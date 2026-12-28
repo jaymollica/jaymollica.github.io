@@ -1,6 +1,6 @@
 # jaymollica.github.io
 
-Resume and CV, served by GitHub Pages at <https://jaymollica.github.io/>, plus the tools for tailoring it per application and for finding openings worth applying to.
+Resume and CV, served by GitHub Pages at <https://jaymollica.github.io/>, plus the tools for tailoring it per application. The job search that feeds it lives in the private [job-alerts](https://github.com/jaymollica/job-alerts) repo.
 
 | Path | What it is |
 |---|---|
@@ -8,7 +8,6 @@ Resume and CV, served by GitHub Pages at <https://jaymollica.github.io/>, plus t
 | `resumes/` | Tailored resumes, one per job, industry or category, created from `resumes/_template.html` and listed in `resumes/manifest.json`. |
 | `bin/new-resume` | `bin/new-resume <slug> --kind job|industry|category --targets "..."` copies the template and registers it. `--list` shows what exists. |
 | `bin/check-resume` | Checks a tailored version against the conventions and against the shared facts in `index.html`. |
-| `jobs/` | Daily job search that scores openings for fit and emails new ones once, with a button per opening to use an existing resume or draft a new one. See `jobs/README.md`. |
 | `STYLEGUIDE.md` | House style, copied from the blog repo, with a section on resumes. |
 | `sass/jay.scss`, `stylesheets/jay.css` | The one stylesheet, screen and print. Recompile with `sass sass/jay.scss stylesheets/jay.css`. |
 | `ad-dash/`, `moma-styles/`, `nyu/` | Older project pages that live on this domain. |
@@ -26,4 +25,4 @@ What may change between versions, and what must stay identical, is spelled out i
 
 ## Job alerts
 
-`jobs/search.py` runs every morning from `.github/workflows/job-alerts.yml`. It needs a `RESEND_API_KEY` secret to send and an `ANTHROPIC_API_KEY` secret to score and to draft. Each opening in the email has a button that either points at an existing tailored resume or opens a prefilled issue; `.github/workflows/draft-resume.yml` turns that issue into a pull request with a drafted resume. Setup steps and tuning are in `jobs/README.md`.
+The daily job search, its filters, the fit profile and the drafting workflow are in the private [job-alerts](https://github.com/jaymollica/job-alerts) repo, so none of that is published with the site. That repo reads `resumes/manifest.json` from here to know which tailored versions exist, and its Draft resume workflow opens pull requests here with new drafts. Nothing in this repo needs a secret.

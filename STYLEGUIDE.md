@@ -69,7 +69,7 @@ Everything above applies to resumes. The rules below are specific to this repo.
     - `industry`: a sector you keep applying into, reused across applications: `civic-tech`, `higher-ed`, `media`.
     - `category`: a type of role across sectors: `product-leadership`, `engineering-management`.
 - Each manifest entry has a `targets` sentence saying who the version is for. The job alert scorer reads these to suggest an existing version for a new opening, so keep them honest and specific.
-- Start a new version with `bin/new-resume <slug> --kind ... --targets "..."`, which copies `resumes/_template.html` and adds the manifest entry. The "Draft a resume" button in a job alert does the same through the Draft resume workflow, with Claude filling in the tailoring, and opens a pull request. Never copy another tailored version by hand: the template carries the shared markup and the `noindex` meta tag.
+- Start a new version with `bin/new-resume <slug> --kind ... --targets "..."`, which copies `resumes/_template.html` and adds the manifest entry. The "Draft a resume" button in a job alert does the same through the Draft resume workflow in the private `job-alerts` repo, with Claude filling in the tailoring, and opens a pull request here. Never copy another tailored version by hand: the template carries the shared markup and the `noindex` meta tag.
 - A drafted version is a draft. Read it as you would a stranger's edit: check that nothing was invented and that the tagline and Overview sound like you, then set its `status` in the manifest (`drafting`, `ready`, `sent`, `retired`).
 - Tailored versions carry `<meta name="robots" content="noindex">` so search engines show only the general resume. Do not add a public index page that links to them.
 - The shared stylesheet is `stylesheets/jay.css`, referenced as `../stylesheets/jay.css` from `resumes/`. Do not add per-resume CSS files; if a version needs a layout change, change the shared Sass in `sass/jay.scss` and recompile.
@@ -128,4 +128,4 @@ Overview, Currently, Highlights, Selected Skills (optional), Work Experience, Mi
 - Copying one tailored version to make another.
 
 ## Other Notes
-- The job alert feature in `jobs/` emails new openings. The email template in `jobs/email_template.html` follows the blog email look (Impact heading, serif body) so it reads as part of the same system.
+- The job alert feature lives in the private `job-alerts` repo. Its email template follows the blog email look (Impact heading, serif body) so it reads as part of the same system.

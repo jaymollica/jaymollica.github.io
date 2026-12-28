@@ -1,3 +1,0 @@
-# Only needed for fit scoring with Claude. Fetching, filtering, deduplication
-# and email use the standard library.
-anthropic>=1.0

@@ -20,10 +20,6 @@ Thumbs.db
 node_modules/
 npm-debug.log*
 
-# Local secrets for jobs/search.py
-.env
-
 # Python
 __pycache__/
 *.pyc
-.venv/

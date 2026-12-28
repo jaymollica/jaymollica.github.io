@@ -16,11 +16,11 @@ bin/check-resume resumes/<slug>.html                     # conventions and share
 # set status in manifest.json
 ```
 
-Or, from a job alert email, press "Draft a resume": it opens a prefilled GitHub issue, the Draft resume workflow writes the file with Claude under the style guide's rules, and a pull request appears for review. The same workflow can be run by hand from the Actions tab, and locally:
+Or, from a job alert email, press "Draft a resume": it opens a prefilled issue in the private [job-alerts](https://github.com/jaymollica/job-alerts) repo, whose Draft resume workflow writes the file with Claude under the style guide's rules and opens a pull request here for review. The same can be run by hand from that repo's Actions tab, or locally from a checkout of it:
 
 ```sh
-python3 jobs/draft_resume.py --slug civic-tech --kind industry --notes "who it is for"
-python3 jobs/draft_resume.py --slug moma-head-of-digital --url <posting url> --company MoMA --title "Head of Digital"
+python3 draft_resume.py --site ../jaymollica.github.io --slug civic-tech --kind industry --notes "who it is for"
+python3 draft_resume.py --site ../jaymollica.github.io --slug moma-head-of-digital --url <posting url> --company MoMA --title "Head of Digital"
 ```
 
 `_template.html` is the copy source. Keep it in step with `index.html` whenever a shared fact (a date, a title, an organization) changes.
