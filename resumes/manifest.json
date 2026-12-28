@@ -30,6 +30,17 @@
       "created": "2026-12-28",
       "status": "drafting",
       "source_url": ""
+    },
+    {
+      "slug": "museum-digital-director",
+      "kind": "category",
+      "label": "museum-digital-director",
+      "organization": "",
+      "role": "",
+      "targets": "Director or Head of Digital, Chief Digital Officer, and Director of Technology roles at art and science museums and other cultural institutions. Emphasizes building a digital department, digital strategy, collection access, bilingual content and hands-on technical experience.",
+      "created": "2026-12-28",
+      "status": "drafting",
+      "source_url": ""
     }
   ]
 }
