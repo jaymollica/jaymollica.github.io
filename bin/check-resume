@@ -7,7 +7,7 @@
 Checks, per file:
   - the noindex meta tag is present (tailored versions only)
   - the stylesheet path is ../stylesheets/jay.css
-  - every target="_blank" link has rel="noopener"
+  - every external link opens in a new tab with rel="noopener"
   - no straight apostrophes or double quotes in prose (code and attributes are fine)
   - shared facts match index.html: every .role block's durations, titles,
     organizations and cities, and the Education section
@@ -92,6 +92,8 @@ def check(path, base_src, is_tailored):
         for tag in re.findall(r"<a\b[^>]*>", line):
             if 'target="_blank"' in tag and 'rel="noopener"' not in tag:
                 problems.append(f'line {i}: target="_blank" link without rel="noopener"')
+            if re.search(r'href="https?://', tag) and 'target="_blank"' not in tag:
+                problems.append(f'line {i}: external link without target="_blank" rel="noopener"')
 
     for lineno, text in visible_text(src):
         if "'" in text:
