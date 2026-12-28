@@ -1,0 +1,88 @@
+name: Job alerts
+
+# Checks the sources in jobs/config.toml every morning, scores new openings
+# against jobs/profile.md, emails the good ones, and commits jobs/seen.json so
+# nothing is ever sent twice.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   RESEND_API_KEY      required to send (or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS)
+#   ANTHROPIC_API_KEY   optional; without it every keyword match is emailed unscored
+#   ADZUNA_APP_ID, ADZUNA_APP_KEY   optional; only for adzuna sources
+# Variables (same page, "Variables" tab):
+#   JOBS_EMAIL_TO, JOBS_EMAIL_FROM  optional overrides of [email] in config.toml
+
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 13:00 UTC, 8am Eastern (9am during daylight time)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: fetch and score but send nothing and record nothing"
+        type: boolean
+        default: false
+      send_test:
+        description: "Send a one-item test email to confirm delivery"
+        type: boolean
+        default: false
+
+concurrency:
+  group: job-alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs/requirements.txt
+
+      - run: pip install -r jobs/requirements.txt
+
+      - name: Send test email
+        if: ${{ inputs.send_test }}
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          JOBS_EMAIL_TO: ${{ vars.JOBS_EMAIL_TO }}
+          JOBS_EMAIL_FROM: ${{ vars.JOBS_EMAIL_FROM }}
+        run: python3 jobs/search.py --send-test
+
+      - name: Search, score and email
+        if: ${{ !inputs.send_test }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          JOBS_EMAIL_TO: ${{ vars.JOBS_EMAIL_TO }}
+          JOBS_EMAIL_FROM: ${{ vars.JOBS_EMAIL_FROM }}
+        run: python3 jobs/search.py ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Record what was sent
+        if: ${{ !inputs.dry_run && !inputs.send_test }}
+        run: |
+          if git diff --quiet -- jobs/seen.json; then
+            echo "seen.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs/seen.json
+          git commit -m "Record job alerts sent $(date -u +%Y-%m-%d)"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push

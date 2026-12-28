@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>{{subject}}</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #ffffff; }
+    a { color: #000000; }
+    a:hover { color: #ff483b !important; }
+    table { border-collapse: collapse; }
+    @media only screen and (max-width: 620px) {
+      .container { width: 100% !important; }
+      .px { padding-left: 24px !important; padding-right: 24px !important; }
+      .masthead-text { font-size: 40px !important; line-height: 40px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#ffffff;">
+  <div style="display:none; font-size:1px; color:#ffffff; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">{{preheader}}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+        <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px; background-color:#ffffff;">
+
+          <tr>
+            <td class="px" style="padding: 0 32px 8px 32px;">
+              <h1 class="masthead-text" style="margin:0; font-family:'Impact','Haettenschweiler','Arial Narrow Bold',sans-serif; font-weight:normal; text-transform:uppercase; font-size:56px; line-height:56px; letter-spacing:0.5px; color:#000000;">Job Alerts</h1>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="px" style="padding: 0 32px 16px 32px; font-family:'IBM Plex Serif', Georgia, 'Times New Roman', serif; font-size:14px; color:#666666; font-style:italic;">
+              {{date}} &nbsp;·&nbsp; {{count}} new {{noun}}
+            </td>
+          </tr>
+
+          <tr>
+            <td class="px" style="padding: 0 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="border-top:1px solid #000000; line-height:0; font-size:0;">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+
+          {{sections}}
+
+          <tr>
+            <td class="px" style="padding: 32px 32px 0 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="border-top:1px solid #000000; line-height:0; font-size:0;">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="px" style="padding: 16px 32px 0 32px; font-family:'IBM Plex Serif', Georgia, 'Times New Roman', serif; font-size:13px; line-height:20px; color:#666666;">
+              Sent by <a href="https://github.com/jaymollica/jaymollica.github.io/tree/master/jobs" style="color:#666666;">jobs/search.py</a>. Each opening is sent once. To start a tailored resume: <code style="font-family: Menlo, Consolas, monospace; font-size:12px;">bin/new-resume &lt;slug&gt;</code>. Edit <code style="font-family: Menlo, Consolas, monospace; font-size:12px;">jobs/config.toml</code> to change sources and filters, and <code style="font-family: Menlo, Consolas, monospace; font-size:12px;">jobs/profile.md</code> to change what counts as a fit.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
