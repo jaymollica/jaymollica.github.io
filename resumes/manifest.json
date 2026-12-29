@@ -19,6 +19,17 @@
       "targets": "Open internet and mission-driven technology organizations; emphasizes mentorship, open source, team building and revenue-minded digital initiatives.",
       "created": "2026-12-16",
       "status": "drafting"
+    },
+    {
+      "slug": "civic-tech",
+      "kind": "industry",
+      "label": "civic-tech",
+      "organization": "",
+      "role": "",
+      "targets": "City and state digital service teams, civic tech nonprofits, and public interest technology organizations hiring product, design or digital leadership for public-facing services. Emphasizes bilingual access, accessibility, SMS and web services at scale, and building a digital team from nothing.",
+      "created": "2026-12-28",
+      "status": "drafting",
+      "source_url": ""
     }
   ]
 }
