@@ -41,6 +41,17 @@
       "created": "2026-12-28",
       "status": "drafting",
       "source_url": ""
+    },
+    {
+      "slug": "finance",
+      "kind": "category",
+      "label": "finance",
+      "organization": "",
+      "role": "",
+      "targets": "Product, digital experience, data visualization and technology leadership roles at banks, asset managers, fintech companies, financial data firms and corporate art programs in New York. Best for openings that value building teams and public-facing digital products over prior financial services experience.",
+      "created": "2026-12-29",
+      "status": "drafting",
+      "source_url": ""
     }
   ]
 }
