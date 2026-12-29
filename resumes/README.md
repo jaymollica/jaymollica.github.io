@@ -13,7 +13,7 @@ bin/new-resume civic-tech --kind industry --targets "City and state digital serv
 # edit resumes/<slug>.html
 bin/check-resume resumes/<slug>.html                     # conventions and shared facts vs index.html
 # open in a browser, print to PDF as "Jay Mollica - <Organization>.pdf"
-# set status in manifest.json
+bin/resume-status <slug> ready                          # or sent, once you have applied with it
 ```
 
 Or, from a job alert email, press "Draft a resume": it opens a prefilled issue in the private [job-alerts](https://github.com/jaymollica/job-alerts) repo, whose Draft resume workflow writes the file with Claude under the style guide's rules and opens a pull request here for review. The same can be run by hand from that repo's Actions tab, or locally from a checkout of it:

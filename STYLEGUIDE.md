@@ -119,7 +119,7 @@ Overview, Currently, Highlights, Selected Skills (optional), Work Experience, Mi
 ### Before sending a version
 1. Run `bin/check-resume resumes/<slug>.html` (checks the `noindex` tag, stylesheet path, `rel="noopener"`, straight apostrophes in prose, and that shared facts match `index.html`).
 2. Open it in a browser, print to PDF, and read the PDF, not the page. Page breaks and the skills grid are where things go wrong.
-3. Update its `status` in `resumes/manifest.json`.
+3. Set its status with `bin/resume-status <slug> ready`, and `sent` once you have applied with it. The job alerts only suggest resumes marked ready or sent.
 
 ## Things to Avoid
 - Em dashes.

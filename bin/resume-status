@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Set a tailored resume's status in resumes/manifest.json.
+
+    bin/resume-status <slug> drafting|ready|sent
+    bin/resume-status --list
+
+drafting  a draft you have not read through yet
+ready     reviewed and usable; the job alerts may suggest it
+sent      used for an application
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "resumes" / "manifest.json"
+STATUSES = ("drafting", "ready", "sent")
+
+
+def main() -> int:
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if len(sys.argv) == 2 and sys.argv[1] == "--list":
+        for r in data["resumes"]:
+            print(f"{r['slug']:28} {r['kind']:9} {r['status']}")
+        return 0
+    if len(sys.argv) != 3 or sys.argv[2] not in STATUSES:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    slug, status = sys.argv[1], sys.argv[2]
+    for r in data["resumes"]:
+        if r["slug"] == slug:
+            r["status"] = status
+            MANIFEST.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"{slug}: {status}")
+            return 0
+    print(f"no resume with slug {slug!r}; bin/resume-status --list shows them", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
